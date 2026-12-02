@@ -31,7 +31,7 @@ pub fn main(init: std.process.Init) !void {
         list_of_number.items.len,
     });
 
-    // Solution to find the most common IDs and multiply them
+    // PART 1 Solution to find the most common IDs and multiply them
     var map: std.AutoHashMap(u32, u32) = .init(allocator);
     defer map.deinit();
 
@@ -56,6 +56,7 @@ pub fn main(init: std.process.Init) !void {
     while (iterator.next()) |entry| {
         const number = entry.key_ptr.*;
         const frequency = entry.value_ptr.*;
+        // Find the highest frequency to lowest
         if (frequency > highest.frequency) {
             third = second;
             second = highest;
@@ -77,9 +78,33 @@ pub fn main(init: std.process.Init) !void {
         }
     }
 
-    std.debug.print("Highest number {d} frequency {d}\n", .{ highest.number, highest.frequency });
-    std.debug.print("Second highest number {d} frequency {d}\n", .{ second.number, second.frequency });
-    std.debug.print("Third highest number {d} frequency {d}\n", .{ third.number, third.frequency });
-    //result
-    std.debug.print("The result is {d}\n", .{highest.number * second.number * third.number});
+    // PART 1 result
+    std.debug.print("The part 1 result is {d}\n", .{highest.number * second.number * third.number});
+
+    //PART 2 Solution to find the least common IDs and multiply them
+    iterator = map.iterator();
+    var lowest: ?Entry = null;
+    var second_lowest: ?Entry = null;
+    var third_lowest: ?Entry = null;
+
+    while (iterator.next()) |entry| {
+        const current = Entry{
+            .number = entry.key_ptr.*,
+            .frequency = entry.value_ptr.*,
+        };
+
+        if (lowest == null or current.frequency < lowest.?.frequency) {
+            third_lowest = second_lowest;
+            second_lowest = lowest;
+            lowest = current;
+        } else if (second_lowest == null or current.frequency < second_lowest.?.frequency) {
+            third_lowest = second_lowest;
+            second_lowest = current;
+        } else if (third_lowest == null or current.frequency < third_lowest.?.frequency) {
+            third_lowest = current;
+        }
+    }
+
+    // PART 2 result
+    std.debug.print("The part 2 result is {d}\n", .{lowest.?.number * second_lowest.?.number * third_lowest.?.number});
 }
